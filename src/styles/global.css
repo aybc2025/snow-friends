@@ -1,0 +1,26 @@
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+body {
+  background: var(--dusk-800); color: var(--snow); font-family: var(--font-kid);
+  -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none; user-select: none; -webkit-user-select: none;
+}
+#root { position: fixed; inset: 0; overflow: hidden; touch-action: none; }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; margin: 0; cursor: pointer; touch-action: manipulation; }
+img { -webkit-user-drag: none; }
+:focus-visible { outline: 3px solid var(--saffron); outline-offset: 4px; }
+
+/* In 3D mode the DOM element is only an input/layout proxy: the mesh draws it. Focus rings stay visible. */
+[data-gfx='3d'] [data-skin] { background: transparent !important; box-shadow: none !important; color: transparent !important; border-color: transparent !important; }
+[data-gfx='3d'] [data-skin] > * { opacity: 0; }
+[data-gfx='3d'] [data-skin] > [data-keep] { opacity: 1; }
+
+/* Simple mode: effects that the 3D layer would do. Individual transform properties never fight a tile's own transform. */
+[data-fx-anim='hop'] { animation: fx-hop 420ms var(--ease-out); }
+[data-fx-anim='pop'] { animation: fx-pop 260ms var(--ease-out); }
+@keyframes fx-hop { 0% { translate: 0 0; } 40% { translate: 0 calc(-20px * var(--u)); } 100% { translate: 0 0; } }
+@keyframes fx-pop { 0% { scale: 1; } 40% { scale: 1.1; } 100% { scale: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

@@ -1,0 +1,16 @@
+.backdrop { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(to bottom, var(--dusk-900), var(--dusk-700)); }
+.moon { position: absolute; inset-block-start: 13%; inset-inline-end: 12%; inline-size: calc(84px * var(--u)); block-size: calc(84px * var(--u)); border-radius: 50%; background: var(--snow); box-shadow: calc(-14px * var(--u)) 0 0 0 var(--dusk-800) inset; opacity: 0.9; }
+.flake { position: absolute; inset-block-start: -4%; inset-inline-start: var(--fx); inline-size: calc(10px * var(--u)); block-size: calc(10px * var(--u)); border-radius: 50%; background: var(--snow); opacity: 0.8;
+  animation: fall var(--fd) linear var(--fl) infinite; }
+@keyframes fall { from { translate: 0 0; } to { translate: calc(24px * var(--u)) 112vh; } }
+.hills { position: absolute; inset-inline: 0; inset-block-end: 0; inline-size: 100%; block-size: 40%; display: block; }
+
+.cast { position: absolute; inset: 0; pointer-events: none; }
+.actor { position: absolute; inset-block-end: 2%; inset-inline-start: 0; block-size: calc(var(--fh) * 100%); aspect-ratio: 5 / 8;
+  translate: calc(var(--fx) * 100vw - 50%) 0; transition: translate 600ms var(--ease-in-out); }
+.mover { inline-size: 100%; block-size: 100%; transform-origin: 50% 100%; }
+.art { inline-size: 100%; block-size: 100%; display: block; }
+.mover[data-react='cheer'] { animation: cheer 1100ms var(--ease-out); }
+.mover[data-react='nod'] { animation: nod 420ms var(--ease-out); }
+@keyframes cheer { 0%, 100% { translate: 0 0; rotate: 0deg; } 20% { translate: 0 -12%; rotate: -4deg; } 45% { translate: 0 0; } 65% { translate: 0 -10%; rotate: 4deg; } 85% { translate: 0 0; } }
+@keyframes nod { 0%, 100% { rotate: 0deg; } 40% { rotate: 4deg; } }

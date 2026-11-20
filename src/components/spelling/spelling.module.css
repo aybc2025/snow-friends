@@ -1,0 +1,39 @@
+.screen { position: absolute; inset: 0; pointer-events: none; --tw: calc(var(--tile-w) * var(--ts)); --th: calc(var(--tile-h) * var(--ts)); }
+
+.picture { position: absolute; inset-inline-start: 6%; inset-block-start: 17%; inline-size: var(--pic); block-size: var(--pic); pointer-events: auto;
+  display: grid; place-items: center; border-radius: var(--r); background: var(--snow); box-shadow: 0 var(--edge) 0 var(--snow-edge);
+  transition: transform var(--t-press) var(--ease-out); }
+.picture:active { transform: scale(0.98); }
+.picture img { inline-size: 70%; block-size: 70%; object-fit: contain; }
+.speaker { position: absolute; inset-block-end: var(--s1); inset-inline-end: var(--s1); inline-size: var(--tap); block-size: var(--tap); display: grid; place-items: center;
+  border-radius: var(--r-s); background: var(--dusk-800); color: var(--snow); }
+
+.slots { position: absolute; inset-inline-start: calc(6% + var(--pic) + 4%); inset-inline-end: 4%; inset-block-start: calc(17% + var(--pic) / 2 - var(--th) / 2);
+  display: flex; justify-content: center; gap: var(--gap); pointer-events: none; }
+.slot { position: relative; inline-size: var(--tw); block-size: var(--th); flex: none; display: grid; place-items: center; border-radius: var(--r-s);
+  background: var(--pocket); box-shadow: inset 0 var(--edge) 0 color-mix(in oklab, var(--dusk-900) 70%, transparent); }
+.slot[data-hint] { background: color-mix(in oklab, var(--saffron) 35%, transparent); }
+.ghost { font-family: var(--font-kid); font-weight: 700; font-size: calc(var(--th) * 0.56); line-height: 1; color: var(--snow); opacity: 0.38; }
+
+.tray { position: absolute; inset-inline: 33% 19%; margin-inline: auto; inset-block-start: 50%; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--gap);
+  padding: var(--s2); border-radius: var(--r); background: var(--scrim); pointer-events: none;
+  max-inline-size: calc(var(--cols) * (var(--tw) + var(--gap)) - var(--gap) + 2 * var(--s2)); transition: opacity 200ms ease; }
+.tray[data-won] { opacity: 0; }
+.cell { inline-size: var(--tw); block-size: var(--th); border-radius: var(--r-s); background: var(--pocket); }
+
+/* Tiles sit on one layer in screen pixels. Child screens are always left-to-right, so physical left/top is deliberate here. */
+.layer { position: absolute; inset: 0; pointer-events: none; }
+.tile { position: absolute; left: 0; top: 0; inline-size: var(--tw); block-size: var(--th); pointer-events: auto; touch-action: none; cursor: grab;
+  display: grid; place-items: center; border-radius: var(--r-s); background: var(--snow); color: var(--ink); box-shadow: 0 var(--edge) 0 var(--snow-edge);
+  font-family: var(--font-kid); font-weight: 700; font-size: calc(var(--th) * 0.56); line-height: 1;
+  transform: translate(calc(var(--x, 0px) + var(--dx, 0px)), calc(var(--y, 0px) + var(--dy, 0px))); transition: none; }
+.tile[data-live='true'] { transition: transform var(--t-fly) var(--ease-out); }
+.tile[data-dragging] { transition: none; z-index: 5; cursor: grabbing; }
+.tile[data-placed] { pointer-events: none; background: var(--mint); box-shadow: 0 var(--edge) 0 var(--mint-edge); }
+.tile[data-hint] { background: var(--saffron); box-shadow: 0 var(--edge) 0 var(--saffron-edge); }
+
+@media (orientation: portrait) {
+  .picture { inset-inline-start: calc(50% - var(--pic) / 2); inset-block-start: 12%; }
+  .slots { inset-inline: 4%; inset-block-start: 42%; }
+  .tray { inset-inline: 4%; inset-block-start: 55%; max-inline-size: none; }
+}

@@ -1,0 +1,31 @@
+.round {
+  inline-size: var(--tap); block-size: var(--tap); display: grid; place-items: center; flex: none;
+  border-radius: var(--r-s); background: var(--snow); color: var(--ink);
+  box-shadow: 0 var(--edge) 0 var(--snow-edge);
+  transition: transform var(--t-press) var(--ease-out), box-shadow var(--t-press) var(--ease-out);
+}
+.round:active { transform: translateY(calc(var(--edge) * 0.6)); box-shadow: 0 calc(var(--edge) * 0.4) 0 var(--snow-edge); }
+.saffron { background: var(--saffron); box-shadow: 0 var(--edge) 0 var(--saffron-edge); }
+.saffron:active { box-shadow: 0 calc(var(--edge) * 0.4) 0 var(--saffron-edge); }
+.wide { inline-size: calc(var(--tap) * 2); }
+.ghost { background: var(--scrim); color: var(--snow); box-shadow: none; }
+@media (hover: hover) and (pointer: fine) { .round:hover { transform: translateY(-2px); } .round:hover:active { transform: translateY(calc(var(--edge) * 0.6)); } }
+
+.stars {
+  display: inline-flex; align-items: center; gap: var(--s1); block-size: var(--tap); padding-inline: var(--s2);
+  border-radius: var(--r-s); background: var(--scrim); color: var(--snow);
+  font-family: var(--font-kid); font-weight: 700; font-size: calc(26px * var(--u)); font-variant-numeric: tabular-nums;
+}
+.stars svg { color: var(--saffron); }
+.starsBump { animation: bump 420ms var(--ease-out); }
+@keyframes bump { 0% { scale: 1; } 40% { scale: 1.18; } 100% { scale: 1; } }
+
+.dots { display: flex; gap: var(--s1); padding: var(--s1) var(--s2); border-radius: var(--r-s); background: var(--scrim); }
+.dot { inline-size: calc(18px * var(--u)); block-size: calc(18px * var(--u)); border-radius: 50%; background: color-mix(in oklab, var(--snow) 30%, transparent); transition: background-color var(--t-press) ease; }
+.dotOn { background: var(--saffron); }
+
+.hold { position: relative; touch-action: none; }
+.holdRing { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; pointer-events: none; }
+.holdRing circle { fill: none; stroke: var(--saffron); stroke-width: 3; stroke-linecap: round; transform: rotate(-90deg); transform-origin: center;
+  stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset 200ms var(--ease-out); }
+.holding .holdRing circle { stroke-dashoffset: 0; transition: stroke-dashoffset 2000ms linear; }

@@ -1,0 +1,16 @@
+.screen { position: absolute; inset: 0; pointer-events: none; }
+.title { position: absolute; inset-inline: 0; inset-block-start: calc(var(--s2) + (var(--tap) - 1em) / 2); margin: 0; text-align: center; pointer-events: none;
+  font-family: var(--font-kid); font-weight: 700; font-size: calc(34px * var(--u)); line-height: 1; color: var(--snow); }
+.row { position: absolute; inset-inline: 0; inset-block-start: 20%; display: flex; justify-content: center; gap: calc(40px * var(--u)); pointer-events: none; }
+.portal { pointer-events: auto; position: relative; display: grid; grid-template-rows: 1fr auto; justify-items: center; align-items: center; padding: var(--s2);
+  border-radius: var(--r); background: linear-gradient(to bottom, var(--bg-a), var(--bg-b)); box-shadow: 0 var(--edge) 0 var(--snow-edge); color: var(--ink);
+  transition: transform var(--t-press) var(--ease-out); }
+.portal:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) { .portal:hover { transform: translateY(-4px); } .portal:hover:active { transform: scale(0.97); } }
+.pic { inline-size: 56%; max-block-size: 62%; object-fit: contain; }
+.label { padding: var(--s1) var(--s2); border-radius: var(--r-s); background: var(--snow); font-family: var(--font-kid); font-weight: 700; font-size: calc(30px * var(--u)); line-height: 1.1; }
+@media (orientation: portrait) {
+  .row { flex-direction: column; align-items: center; gap: calc(20px * var(--u)); inset-block-start: 14%; }
+  .portal { grid-template-rows: none; grid-template-columns: auto auto; gap: var(--s3); }
+  .pic { inline-size: auto; block-size: 70%; }
+}

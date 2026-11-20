@@ -1,0 +1,14 @@
+.screen { position: absolute; inset: 0; pointer-events: none; }
+.area { position: absolute; inset-inline: 26% 4%; inset-block-start: 14%; block-size: 62%; display: grid; place-items: start center; pointer-events: none; }
+.grid { display: grid; grid-template-columns: repeat(var(--cols), calc(var(--card-w) * var(--cs))); gap: calc(var(--gap) * var(--cs)); pointer-events: none; }
+.card { pointer-events: auto; inline-size: calc(var(--card-w) * var(--cs)); block-size: calc(var(--card-h) * var(--cs)); perspective: 900px; border-radius: var(--r); }
+.inner { position: relative; display: block; inline-size: 100%; block-size: 100%; transform-style: preserve-3d; transition: transform var(--t-flip) var(--ease-in-out); }
+.inner[data-up='true'] { transform: rotateY(180deg); }
+.back, .front { position: absolute; inset: 0; display: grid; place-items: center; border-radius: var(--r); backface-visibility: hidden; }
+.back { background: var(--dusk-700); box-shadow: 0 var(--edge) 0 var(--dusk-900); }
+.back svg { inline-size: 56%; block-size: 56%; }
+.front { background: var(--snow); box-shadow: 0 var(--edge) 0 var(--snow-edge); transform: rotateY(180deg); }
+.front img { inline-size: 68%; block-size: 68%; object-fit: contain; }
+.card[data-matched] .front { background: var(--mint); box-shadow: 0 var(--edge) 0 var(--mint-edge); }
+@media (hover: hover) and (pointer: fine) { .card:hover .inner[data-up='false'] { transform: translateY(-4px); } }
+@media (orientation: portrait) { .area { inset-inline: 5%; block-size: 58%; } }

@@ -1,0 +1,38 @@
+/* The declared visual system (spec v2). Every colour, radius and duration in the app comes from here. */
+:root {
+  --dusk-900: #171a40; --dusk-800: #22265c; --dusk-700: #323883;
+  --snow: #f7f9ff; --snow-edge: #c3cdee;
+  --coral: #ff7f8f; --coral-edge: #d9506a;
+  --saffron: #ffd05a; --saffron-edge: #d9a21f;
+  --lilac: #b8a4ff; --lilac-edge: #8c76dd;
+  --mint: #72e3b5; --mint-edge: #3fb88a;
+  --ink: #171a40;
+  --page: #eaeefb;
+
+  --r: 24px;                       /* one radius strategy: large and uniform */
+  --r-s: min(24px, 30%);           /* small rectangles keep the same feel */
+  --s1: 8px; --s2: 16px; --s3: 24px; --s4: 32px; --s6: 48px; --s8: 64px;
+
+  --fs-meta: 13px; --fs-label: 15px; --fs-body: 17px; --fs-title: 24px; --fs-letter: 44px; --fs-letter-xl: 64px;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --t-press: 120ms; --t-fly: 300ms; --t-back: 260ms; --t-flip: 380ms;
+
+  --font-kid: 'Andika', 'Century Gothic', 'Trebuchet MS', Arial, sans-serif;
+  --font-parent: 'Rubik', 'Segoe UI', Arial, sans-serif;
+
+  --scrim: color-mix(in oklab, var(--dusk-900) 55%, transparent);
+  --pocket: color-mix(in oklab, var(--dusk-900) 45%, transparent);
+  --skin-a: #f6d3bd; --skin-b: #b9774d; --hair: #3b2a2a;   /* illustration only */
+
+  /* Sizes are design units: 1u = --u px (see useOrientation). Touch targets never fall under 48px. */
+  --tap: max(48px, calc(60px * var(--u)));
+  --edge: calc(6px * var(--u));                /* the paper-cut ledge under every surface */
+  --pic: calc(270px * var(--u));
+  --tile-w: calc(96px * var(--u)); --tile-h: calc(112px * var(--u));
+  --card-w: calc(150px * var(--u)); --card-h: calc(176px * var(--u));
+  --gap: calc(14px * var(--u));
+
+  --u: 1;                          /* one design unit in px; set from the viewport by useOrientation */
+}
