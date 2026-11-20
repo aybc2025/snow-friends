@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { levelFor } from '../src/config/levels.js';
 import { pickWord, buildDeck, buildOdd } from '../src/lib/pickRound.js';
 import { WORDS } from '../src/data/words.js';
+import { CATEGORIES, NEAR } from '../src/data/oddSets.js';
+import { PIC } from '../src/data/pictures.js';
 import { cleanName, sanitizeSettings, DEFAULT_SETTINGS } from '../src/lib/settingsStore.js';
 import { sanitizeProgress } from '../src/lib/progressStore.js';
 
@@ -46,18 +48,45 @@ test('buildDeck: pairs per level, each picture exactly twice', () => {
   }
 });
 
-test('buildOdd: four items, exactly one is different, at oddIndex', () => {
-  for (let i = 0; i < 300; i++) {
-    const level = 1 + (i % 3);
-    const { items, oddIndex } = buildOdd(level);
-    assert.equal(items.length, 4);
-    const sig = (it) => `${it.id}@${it.scale}`;
-    const odd = sig(items[oddIndex]);
-    assert.equal(items.filter((it) => sig(it) === odd).length, 1, `level ${level}`);
-    const rest = items.filter((_, k) => k !== oddIndex).map(sig);
-    if (level !== 2) assert.equal(new Set(rest).size, 1);
-    assert.equal(new Set(items.map((it) => it.key)).size, 4);
+test('odd groups: every picture has an image, and belongs to exactly one group', () => {
+  const seen = {};
+  for (const [g, ids] of Object.entries(CATEGORIES)) {
+    assert.ok(ids.length >= 4, `${g} has enough pictures for three plus spares`);
+    for (const id of ids) { assert.ok(PIC[id], `${id} has a picture`); assert.equal(seen[id], undefined, `${id} is in two groups`); seen[id] = g; }
   }
+  for (const [g, near] of Object.entries(NEAR)) for (const n of near) assert.ok(CATEGORIES[n] && n !== g);
+});
+
+test('buildOdd: four items, exactly one does not belong, at oddIndex', () => {
+  const groupOf = (id) => Object.keys(CATEGORIES).find((g) => CATEGORIES[g].includes(id));
+  for (let i = 0; i < 600; i++) {
+    const level = 1 + (i % 3);
+    const { items, oddIndex, kind, group } = buildOdd(level);
+    assert.equal(items.length, 4);
+    assert.equal(new Set(items.map((it) => it.key)).size, 4);
+    const rest = items.filter((_, k) => k !== oddIndex);
+    if (kind === 'category') {
+      assert.equal(new Set(rest.map((it) => it.id)).size, 3, 'three different pictures');
+      assert.ok(rest.every((it) => groupOf(it.id) === group), 'all three are from the group');
+      assert.notEqual(groupOf(items[oddIndex].id), group, 'the odd one is from another group');
+      const other = groupOf(items[oddIndex].id);
+      if (level === 1) assert.ok(!(NEAR[group] || []).includes(other), 'level 1 outsiders are far away');
+      if (level === 3 && NEAR[group]) assert.ok(NEAR[group].includes(other), 'level 3 outsiders are easy to mix up');
+    } else {
+      assert.equal(level, 3, 'colour / shape / size rounds only at level 3');
+      const sig = (it) => `${it.id}@${it.scale}`;
+      assert.equal(items.filter((it) => sig(it) === sig(items[oddIndex])).length, 1);
+      assert.equal(new Set(rest.map(sig)).size, 1);
+    }
+  }
+});
+
+test('buildOdd: winter is the group of three most often, and a group never repeats back to back', () => {
+  const count = {};
+  for (let i = 0; i < 1500; i++) { const { group } = buildOdd(1); count[group] = (count[group] || 0) + 1; }
+  const top = Object.entries(count).sort((a, b) => b[1] - a[1])[0][0];
+  assert.equal(top, 'winter');
+  for (const g of Object.keys(CATEGORIES)) for (let i = 0; i < 60; i++) assert.notEqual(buildOdd(2, Math.random, g).group, g);
 });
 
 test('settings and progress survive hostile stored data', () => {

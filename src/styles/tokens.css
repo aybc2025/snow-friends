@@ -24,7 +24,8 @@
 
   --scrim: color-mix(in oklab, var(--dusk-900) 55%, transparent);
   --pocket: color-mix(in oklab, var(--dusk-900) 45%, transparent);
-  --skin-a: #f6d3bd; --skin-b: #b9774d; --hair: #3b2a2a;   /* illustration only */
+  --skin-a: #f6d3bd; --hair-silver: #c0c3f2; --hair-brown: #b98a5c;   /* illustration only */
+  --dress-black: #1c1c24; --dress-blue: #2e86de;                       /* illustration only (Tali's dress) */
 
   /* Sizes are design units: 1u = --u px (see useOrientation). Touch targets never fall under 48px. */
   --tap: max(48px, calc(60px * var(--u)));

@@ -24,6 +24,15 @@ async def drag(page, sel, to, steps=12):
     await page.mouse.move(to[0], to[1], steps=steps)
     return (cx, cy)
 
+
+def odd_groups():
+    """picture name -> group, read from the same data file the app uses (src/data/oddSets.js)."""
+    import pathlib, re
+    src = (pathlib.Path(__file__).resolve().parents[2] / "src" / "data" / "oddSets.js").read_text()
+    start = src.index("export const CATEGORIES")
+    block = src[start:src.index("};", start)]
+    return {name: m.group(1) for m in re.finditer(r"(\w+): \[([^\]]*)\]", block) for name in re.findall(r"'([^']+)'", m.group(2))}
+
 async def main(w, h, gfx, tag):
     async with async_playwright() as p:
         b = await p.chromium.launch(args=ARGS)
@@ -100,8 +109,11 @@ async def main(w, h, gfx, tag):
 
         # ---------- ODD ONE
         await page.click('[data-fx-id="portal-odd"]'); await page.wait_for_timeout(1800)
+        # Rounds are "three different things from one group + one outsider": the odd card is the one whose group differs.
         labels = await page.evaluate("[...document.querySelectorAll('[data-fx-id^=odd-]')].map(e => e.getAttribute('aria-label'))")
-        odd = next(i for i, l in enumerate(labels) if labels.count(l) == 1)
+        grp = odd_groups()
+        gs = [grp[l] for l in labels]
+        odd = next(i for i, g in enumerate(gs) if gs.count(g) == 1)
         wrongi = next(i for i in range(4) if i != odd)
         await page.click(f'[data-fx-id="odd-{wrongi}"]'); await page.wait_for_timeout(500)
         check(await page.locator(f'[data-fx-id="odd-{wrongi}"]').get_attribute('data-dim') is not None, "a wrong card dims")

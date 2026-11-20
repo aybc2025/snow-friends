@@ -7,15 +7,34 @@ import css from './simple.module.css';
 const skin = (v) => ({ fill: `var(--skin-${v})` });
 const fill = (c) => ({ fill: `var(--${c})` });
 
-function Sister({ tone, coat, puffs }) {
+/** One plait: five alternating ovals hanging from (x, 56), a hair tie and a small tuft. */
+function Braid({ x, hair }) {
+  return (
+    <g>
+      {[0, 1, 2, 3, 4].map((i) => (
+        <ellipse key={i} cx={x + (i % 2 ? 1.6 : -1.6)} cy={58 + i * 9} rx={5.4 - i * 0.35} ry={5.6} transform={`rotate(${i % 2 ? 22 : -22} ${x} ${58 + i * 9})`} style={{ fill: `var(--${hair})` }} />
+      ))}
+      <rect x={x - 4} y="100" width="8" height="3.4" rx="1.7" style={fill('saffron')} />
+      <ellipse cx={x} cy="106" rx="3.4" ry="4.4" style={{ fill: `var(--${hair})` }} />
+    </g>
+  );
+}
+
+/** `blackBlue`: black top and blue skirt, split at the waist (y = 100) with a saffron belt. */
+function Sister({ tone, coat, hair, braids, blackBlue }) {
+  const h = { fill: `var(--${hair})` };
   return (
     <svg viewBox="0 0 100 160" className={css.art}>
       <rect x="34" y="118" width="12" height="34" rx="6" style={fill('dusk-700')} /><rect x="54" y="118" width="12" height="34" rx="6" style={fill('dusk-700')} />
-      <path d="M26 128 Q30 70 50 70 Q70 70 74 128z" style={fill(coat)} />
-      <circle cx="50" cy="52" r="24" style={{ fill: 'var(--hair)' }} />
-      {puffs && <><circle cx="24" cy="40" r="9" style={{ fill: 'var(--hair)' }} /><circle cx="76" cy="40" r="9" style={{ fill: 'var(--hair)' }} /></>}
+      <path d="M26 128 Q30 70 50 70 Q70 70 74 128z" style={fill(blackBlue ? 'dress-blue' : coat)} />
+      {blackBlue && <>
+        <path d="M29.5 100 Q35.6 70 50 70 Q64.4 70 70.5 100z" style={fill('dress-black')} />
+        <rect x="28.5" y="98.5" width="43" height="3.4" rx="1.7" style={fill('saffron')} />
+      </>}
+      {braids.map((x) => <Braid key={x} x={x} hair={hair} />)}
+      <circle cx="50" cy="52" r="24" style={h} />
       <circle cx="50" cy="57" r="19" style={skin(tone)} />
-      <path d="M31 50 Q50 34 69 50 Q50 44 31 50z" style={{ fill: 'var(--hair)' }} />
+      <path d="M31 50 Q50 34 69 50 Q50 44 31 50z" style={h} />
       <circle cx="43" cy="58" r="2.4" style={fill('ink')} /><circle cx="57" cy="58" r="2.4" style={fill('ink')} />
       <path d="M44 65 Q50 70 56 65" fill="none" strokeWidth="2" strokeLinecap="round" style={{ stroke: 'var(--coral-edge)' }} />
       <circle cx="39" cy="63" r="3" style={{ fill: 'var(--coral)', opacity: 0.5 }} /><circle cx="61" cy="63" r="3" style={{ fill: 'var(--coral)', opacity: 0.5 }} />
@@ -51,8 +70,8 @@ function Snowman() {
 }
 
 const ART = {
-  mira: <Sister tone="a" coat="lilac" />,
-  tali: <Sister tone="b" coat="coral" puffs />,
+  mira: <Sister tone="a" coat="lilac" hair="hair-silver" braids={[22, 78]} />,
+  tali: <Sister tone="a" hair="hair-brown" braids={[78]} blackBlue />,
   penguin: <Penguin />,
   snowman: <Snowman />,
 };

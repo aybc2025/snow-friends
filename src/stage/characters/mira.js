@@ -1,24 +1,60 @@
-import { Group, Color } from 'three';
+import { Group, CatmullRomCurve3, Quaternion, Vector3 } from 'three';
 import { ell, cap, cyl, cone, torus, lathe, arc } from '../rig.js';
 import { Spring, clamp } from '../springs.js';
 import { Blinker, Hopper, hitBox } from './common.js';
 
+const UP = new Vector3(0, 1, 0), FWD = new Vector3(0, 0, 1);
 /**
- * The two sisters share one rig. Mira: silver hair in a bun, lilac coat, ice tiara.
- * Tali: dark curls in two puffs, coral coat, star clips. Procedural, PBR, ~320 units tall. Feet at origin.
+ * A plait that starts beside the head, behind the ear, and falls over the shoulder onto the chest.
+ * Tilted ellipsoids along a curve, alternating left/right, give the plaited look; then a hair tie and a small tuft.
+ * Built around its own origin (the root, inside the hair, in body coordinates (side * 42, 218, -4)) so that it can
+ * swing from there. It belongs to the body, not the head, so it does not turn with the head. `side` is -1 or 1.
  */
-function createSister(mats, { skin = 'A', hair = 'silver', coat = 'lilac', style = 'bun', name = 'mira' } = {}) {
-  const skinM = skin === 'A' ? mats.skinA : mats.skinB;
-  const hairM = hair === 'silver' ? mats.hairSilver : mats.hairDark;
-  const coatM = coat === 'lilac' ? mats.coatLilac : mats.coatCoral;
-  const puffs = style === 'puffs';
+function createBraid(mat, tieMat, side) {
+  // offsets from the root, for the right side; the left side is the mirror image
+  const path = [[0, 0, 0], [1, -20, 3], [1, -42, 10], [-1, -62, 21], [-5, -84, 25], [-8, -106, 26]]
+    .map(([x, y, z]) => new Vector3(side * x, y, z));
+  const curve = new CatmullRomCurve3(path);
+  const g = new Group();
+  const n = 11;
+  for (let i = 0; i < n; i++) {
+    const t = i / (n - 1);
+    const r = 9.6 - 3.4 * t;
+    const seg = ell(r * 0.95, 7.8, r * 0.95, mat);
+    seg.position.copy(curve.getPoint(t));
+    const q = new Quaternion().setFromUnitVectors(UP, curve.getTangent(t));
+    seg.quaternion.copy(q.multiply(new Quaternion().setFromAxisAngle(FWD, (i % 2 ? 1 : -1) * 0.5)));
+    g.add(seg);
+  }
+  const end = curve.getPoint(1), dir = curve.getTangent(1);
+  const tie = torus(5.4, 2.9, tieMat, false); tie.position.copy(end).addScaledVector(dir, 6.5); tie.quaternion.setFromUnitVectors(FWD, dir); g.add(tie);
+  const tuft = ell(5.2, 9, 5.2, mat); tuft.position.copy(end).addScaledVector(dir, 15); tuft.quaternion.setFromUnitVectors(UP, dir); g.add(tuft);
+  return g;
+}
+
+/**
+ * The two sisters share one rig. Mira: silver hair in two braids, lilac coat, ice tiara.
+ * Tali: light-brown hair in one braid, light skin, dress with a black top and a blue skirt.
+ * Procedural, PBR, ~320 units tall. Feet at origin.
+ */
+function createSister(mats, { hair = 'silver', coat = 'lilac', braids = [-1, 1], tiaraOn = false, name = 'mira' } = {}) {
+  const skinM = mats.skinA;
+  const hairM = hair === 'silver' ? mats.hairSilver : mats.hairBrown;
+  const twoTone = coat === 'blackblue';
+  const topM = twoTone ? mats.dressBlack : mats.coatLilac;      // bodice and sleeves
+  const skirtM = twoTone ? mats.dressBlue : mats.coatLilac;
   const root = new Group();
   const body = new Group(); root.add(body);
 
-  // ---- dress / coat
-  body.add(lathe([[0, 4], [80, 2], [79, 16], [63, 58], [41, 98], [30, 118], [36, 134], [28, 150], [14, 161], [0, 162]], coatM));
+  // ---- dress / coat (two-tone: the profile is split at the waist, y = 106)
+  if (twoTone) {
+    body.add(lathe([[0, 4], [80, 2], [79, 16], [63, 58], [41, 98], [36.6, 106]], skirtM));
+    body.add(lathe([[36.6, 106], [30, 118], [36, 134], [28, 150], [14, 161], [0, 162]], topM));
+  } else {
+    body.add(lathe([[0, 4], [80, 2], [79, 16], [63, 58], [41, 98], [30, 118], [36, 134], [28, 150], [14, 161], [0, 162]], topM));
+  }
   const hem = torus(79, 8.5, mats.fur); hem.position.y = 10; body.add(hem);
-  const belt = torus(32, 4.4, mats.saffron); belt.position.y = 106; body.add(belt);
+  const belt = torus(twoTone ? 34 : 32, 4.4, mats.saffron); belt.position.y = 106; body.add(belt);
   const collar = torus(25, 11.5, mats.fur); collar.position.y = 153; body.add(collar);
   for (const s of [-1, 1]) { const b = ell(20, 12, 30, mats.boot); b.position.set(s * 20, 10, 48); body.add(b); }
   const neck = cyl(10, 11, 16, skinM); neck.position.y = 166; body.add(neck);
@@ -43,31 +79,19 @@ function createSister(mats, { skin = 'A', hair = 'silver', coat = 'lilac', style
   const smile = arc(10.5, 1.9, mats.mouth); smile.rotation.z = Math.PI; smile.position.set(0, -15.5, 41.4); head.add(smile);
   const mouthOpen = ell(8.5, 6.5, 2.4, mats.mouth); mouthOpen.position.set(0, -20.5, 40.2); mouthOpen.scale.y = 0.01; head.add(mouthOpen);
 
-  // ---- hair (silver-lilac)
+  // ---- hair: a smooth cap with a fringe, and plaits hanging at the sides (no bun, no puffs)
   const hairBack = ell(53, 57, 49, hairM); hairBack.position.set(0, 6, -13); head.add(hairBack);
   const cap1 = ell(48.5, 52, 47, hairM); cap1.position.set(0, 7, -4); cap1.rotation.x = -0.3; cap1.scale.set(48.5, 52, 47); head.add(cap1);
   const bang1 = ell(26, 9, 17, hairM); bang1.position.set(-15, 40, 33); bang1.rotation.z = 0.55; head.add(bang1);
   const bang2 = ell(24, 8.5, 16, hairM); bang2.position.set(16, 41, 33); bang2.rotation.z = -0.5; head.add(bang2);
-  if (!puffs) {
-    const bun = ell(25, 25, 25, hairM); bun.position.set(0, 66, -18); head.add(bun);
-    const tie = torus(21, 4.2, mats.saffron); tie.position.set(0, 51, -15); tie.rotation.x = Math.PI / 2 - 0.35; head.add(tie);
-  } else {
-    for (const sx of [-1, 1]) {
-      const pf = ell(25, 25, 25, hairM); pf.position.set(sx * 43, 52, -10); head.add(pf);
-      for (let i = 0; i < 5; i++) { const cl = ell(8, 8, 8, hairM); const a = i * 1.26 + sx; cl.position.set(sx * 43 + Math.cos(a) * 22, 52 + Math.sin(a) * 22, -10 + Math.cos(a * 2) * 6); head.add(cl); }
-      const clip = ell(8, 8, 4, mats.saffron); clip.position.set(sx * 30, 40, 18); head.add(clip);
-    }
-    for (let i = 0; i < 7; i++) { const cl = ell(10, 10, 9, hairM); const a = -0.9 + i * 0.3; cl.position.set(Math.sin(a) * 38, 36 + Math.cos(a) * 12, 30 - Math.abs(a) * 8); head.add(cl); }
-  }
   const locks = [];
-  for (const s of puffs ? [] : [-1, 1]) {
-    const lg = new Group(); lg.position.set(s * 47, 14, 6);
-    const c = cap(7.5, 38, hairM); c.position.y = -27; lg.add(c);
-    const tip = ell(8, 8, 8, hairM); tip.position.y = -52; lg.add(tip);
-    head.add(lg); locks.push({ g: lg, spr: new Spring(0, 70, 7), side: s, ph: s * 1.3 });
+  for (const s of braids) {
+    const lg = new Group(); lg.position.set(s * 42, 218, -4);
+    lg.add(createBraid(hairM, mats.saffron, s));
+    body.add(lg); locks.push({ g: lg, spr: new Spring(0, 70, 7), side: s, ph: s * 1.3 });
   }
   // ice tiara (Mira only)
-  const tiara = new Group(); tiara.position.set(0, 47, 24); tiara.rotation.x = -0.45; if (!puffs) head.add(tiara);
+  const tiara = new Group(); tiara.position.set(0, 47, 24); tiara.rotation.x = -0.45; if (tiaraOn) head.add(tiara);
   [[-26, 15], [-13, 23], [0, 32], [13, 23], [26, 15]].forEach(([x, h]) => {
     const c = cone(5, h, mats.ice, 6); c.position.set(x, h / 2 - Math.abs(x) * 0.16, 0); c.castShadow = false; tiara.add(c);
   });
@@ -76,9 +100,9 @@ function createSister(mats, { skin = 'A', hair = 'silver', coat = 'lilac', style
   const arms = [];
   for (const s of [-1, 1]) {
     const sh = new Group(); sh.position.set(s * 40, 147, 0); body.add(sh);
-    const up = cap(10.5, 30, coatM); up.position.y = -25; sh.add(up);
+    const up = cap(10.5, 30, topM); up.position.y = -25; sh.add(up);
     const el = new Group(); el.position.y = -50; sh.add(el);
-    const fore = cap(9.2, 24, coatM); fore.position.y = -21; el.add(fore);
+    const fore = cap(9.2, 24, topM); fore.position.y = -21; el.add(fore);
     const cuff = torus(9.8, 4.6, mats.fur); cuff.position.y = -37; el.add(cuff);
     const hand = ell(11, 12, 10, skinM); hand.position.y = -49; el.add(hand);
     arms.push({ sh, el, side: s, z: new Spring(s * 0.16, 120, 11), e: new Spring(0, 140, 12) });
@@ -136,9 +160,9 @@ function createSister(mats, { skin = 'A', hair = 'silver', coat = 'lilac', style
     const m = S.mouth.update(dt); mouthOpen.scale.y = Math.max(0.01, m * 1); smile.scale.set(1 + m * 0.25, 1 + m * 0.3, 1);
     // squash & stretch + hop
     const hs = hopper.update(dt); root.position.y = (root.userData.baseY || 0) + hopper.y; body.scale.set(hs.sxz, hs.sy, hs.sxz);
-    // secondary motion: side locks lag behind head & hop
+    // secondary motion: the plaits sway a little and lag behind the hop
     for (const l of locks) {
-      l.spr.set(-head.rotation.z * 0.9 - head.rotation.y * l.side * 0.15 + Math.sin(t * 1.5 + l.ph) * 0.03 - hopper.vy * 0.00035 * l.side);
+      l.spr.set(-head.rotation.z * 0.25 + Math.sin(t * 1.5 + l.ph) * 0.02 - hopper.vy * 0.00012 * l.side);
       l.g.rotation.z = l.spr.update(dt);
     }
   }
@@ -146,5 +170,5 @@ function createSister(mats, { skin = 'A', hair = 'silver', coat = 'lilac', style
   return { group: root, update, trigger, hit, height: 330, name };
 }
 
-export const createMira = (mats) => createSister(mats);
-export const createTali = (mats) => createSister(mats, { skin: 'B', hair: 'dark', coat: 'coral', style: 'puffs', name: 'tali' });
+export const createMira = (mats) => createSister(mats, { braids: [-1, 1], tiaraOn: true });
+export const createTali = (mats) => createSister(mats, { hair: 'brown', coat: 'blackblue', braids: [1], name: 'tali' });

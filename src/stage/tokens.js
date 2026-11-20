@@ -8,5 +8,5 @@ export const C = {
   mint: 0x72e3b5, mintEdge: 0x3fb88a,
   ink: 0x171a40,
   // illustration-only
-  skinA: 0xf6d3bd, skinB: 0xb9774d, hairDark: 0x3b2a2a,
+  skinA: 0xf6d3bd, hairBrown: 0xb98a5c, dressBlack: 0x1c1c24, dressBlue: 0x2e86de,
 };

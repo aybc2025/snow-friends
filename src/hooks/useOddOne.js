@@ -18,7 +18,7 @@ export function useOddOne() {
   const newRound = useCallback(() => {
     const { settings: s, progress: p } = input.current;
     const level = levelFor(p.rounds.odd, s.pinnedLevel.odd);
-    const r = buildOdd(level);
+    const r = buildOdd(level, Math.random, live.current ? live.current.group : null);
     commit({ key: `o${Date.now()}`, level, ...r, wrong: [], done: false });
     emit('odd:ask');
   }, []);

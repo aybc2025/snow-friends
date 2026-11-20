@@ -18,10 +18,12 @@ The approved spec is `snow-friends-spec-v2.html` (delivered in chat; decisions a
 
 ## Decisions that are settled (do not re-litigate)
 - Name "Snow Friends". Characters are **original**: Mira and Tali (sisters), a penguin and a snowman. No third-party characters or branding.
+- Look of the sisters (set by Assaf): both have light skin and **plaits, no bun or puffs**. Mira: silver hair, two plaits, lilac coat, ice tiara. Tali: light-brown hair, one plait (viewer's right), dress with a black top and a blue skirt. The plaits hang from the body group (root beside the head), so they do not turn with the head.
 - Real-time 3D with Three.js (not PNG sprites). Procedural stylised characters, no GLB files.
 - Rewards are stars only. No sticker album. No text the child must read: labels are Spell / Match / Odd one.
 - Spell: tile fits any free slot with the same letter (duplicates interchangeable). Tap tries the first free slot (wrong = flies there and slides back, silent). Hint after 6 s idle. Optional child-name word (≤ 8 letters, level matches length).
 - Levels: sets of 5 rounds (set 1 → L1, 2 → L2, 3 → L3, then mixed). Parent can pin a level per game.
+- Odd one (made harder at Assaf's request): most rounds are **three different things from one group + one that does not belong** (three winter things and a watermelon). Groups live in `src/data/oddSets.js`; every picture is in exactly one group so there is never a second right answer (no penguin or plane among the groups). L1: outsider from a far group; L2: from an easy-to-mix-up group (`NEAR`, e.g. a summer thing among winter things) 6 times in 10; L3: always a near group, plus 1 round in 4 of one different colour/shape/size. Winter is the group of three most often; the same group never comes twice in a row.
 - Parent area opens with a 2 s hold on the gear (Home, top-start). Native `<dialog>`.
 - No backend, no accounts, no network calls. All state is in `localStorage` under the `snow-friends:` prefix.
 
