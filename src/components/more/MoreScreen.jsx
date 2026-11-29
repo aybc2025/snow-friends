@@ -10,13 +10,13 @@ import css from './more.module.css';
 
 const MINT = 0x72e3b5;
 
-function Group({ group, index, w, h, dim, glow, onTap }) {
+function Group({ group, index, w, h, sizeN, dim, glow, onTap }) {
   const ref = useRef(null);
-  useProxy(ref, { kind: 'card', group: groupFace(group.n, w, h).map((p) => ({ ...p, pic: group.pic })), sig: `${group.id}-${group.n}`, w, h, faceUp: true, dim, glow, glowColor: MINT });
+  useProxy(ref, { kind: 'card', group: groupFace(group.n, w, h, sizeN).map((p) => ({ ...p, pic: group.pic })), sig: `${group.id}-${group.n}-${sizeN}`, w, h, faceUp: true, dim, glow, glowColor: MINT });
   return (
     <button ref={ref} type="button" className={css.group} data-skin data-fx-id={`more-${index}`} data-dim={dim || undefined} data-glow={glow || undefined}
       aria-label={`${group.n} ${group.id}`} onClick={() => onTap(index)}>
-      <PicGroup pic={group.pic} n={group.n} w={w} h={h} />
+      <PicGroup pic={group.pic} n={group.n} w={w} h={h} sizeN={sizeN} />
     </button>
   );
 }
@@ -27,7 +27,7 @@ export function MoreScreen({ onHome }) {
   const view = useView();
   useEffect(() => { if (won) roundDone('more'); }, [won]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!round) return null;
-  const [w, h] = view.portrait ? [520, 300] : [420, 340];
+  const [w, h] = view.portrait ? [520, 300] : [420, 290];
   return (
     <section className={css.screen} aria-label="More">
       <GameHud game="more" won={won} onHome={onHome} />
@@ -36,7 +36,7 @@ export function MoreScreen({ onHome }) {
       </button>
       <div key={round.key} className={css.grid} style={{ '--gw': w, '--gh': h }}>
         {round.groups.map((g, i) => (
-          <Group key={i} group={g} index={i} w={w} h={h} dim={round.wrong.includes(i)} glow={hintIndex === i || (won && i === round.moreIndex)} onTap={tap} />
+          <Group key={i} group={g} index={i} w={w} h={h} sizeN={Math.max(...round.counts)} dim={round.wrong.includes(i)} glow={hintIndex === i || (won && i === round.moreIndex)} onTap={tap} />
         ))}
       </div>
       {won && <NextButton onClick={newRound} />}

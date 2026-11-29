@@ -8,7 +8,7 @@ import { Icon } from '../ui/Icon.jsx';
 import css from './count.module.css';
 
 const MINT = 0x72e3b5;
-const PIC_W = 560, PIC_H = 280, NUM_W = 170, NUM_H = 190;
+const PIC_W = 540, PIC_H = 250, NUM_W = 140, NUM_H = 160;
 
 function Answer({ value, index, dim, glow, onTap }) {
   const ref = useRef(null);

@@ -38,7 +38,7 @@ export function HomeScreen({ onGo, onParent }) {
   const { runtime } = useStage();
   const sound = useSound();
   const [busy, setBusy] = useState(false);
-  const dims = view.portrait ? { w: 470, h: 140 } : { w: 184, h: 300 };
+  const dims = view.portrait ? { w: 470, h: 128 } : { w: 184, h: 300 };
 
   const go = (id, el, has3d) => {
     if (busy) return;

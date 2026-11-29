@@ -3,7 +3,7 @@
   block-size: var(--tap); padding-inline: var(--s3); border-radius: var(--r-s); background: var(--saffron); color: var(--ink); box-shadow: 0 var(--edge) 0 var(--saffron-edge);
   font-family: var(--font-kid); font-weight: 700; font-size: calc(34px * var(--u)); transition: transform var(--t-press) var(--ease-out); }
 .ask:active { transform: scale(0.96); }
-.grid { position: absolute; inset-inline: 0; inset-block-start: 30%; display: flex; justify-content: center; gap: var(--s4); pointer-events: none; }
+.grid { position: absolute; inset-inline: 0; inset-block-start: 27%; display: flex; justify-content: center; gap: var(--s4); pointer-events: none; }
 .group { position: relative; pointer-events: auto; inline-size: calc(var(--gw) * 1px * var(--u)); block-size: calc(var(--gh) * 1px * var(--u)); border-radius: var(--r);
   background: var(--snow); box-shadow: 0 var(--edge) 0 var(--snow-edge); transition: transform var(--t-press) var(--ease-out), opacity 200ms ease; }
 .group:active { transform: scale(0.98); }

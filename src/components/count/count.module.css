@@ -4,10 +4,10 @@
   font-family: var(--font-kid); font-weight: 700; font-size: calc(34px * var(--u)); transition: transform var(--t-press) var(--ease-out); }
 .ask:active { transform: scale(0.96); }
 .board { position: absolute; inset-inline: 0; inset-block-start: 25%; display: flex; flex-direction: column; align-items: center; gap: calc(28px * var(--u)); pointer-events: none; }
-.things { position: relative; inline-size: calc(560px * var(--u)); block-size: calc(280px * var(--u)); border-radius: var(--r); background: var(--snow); box-shadow: 0 var(--edge) 0 var(--snow-edge); }
-.answers { display: flex; gap: var(--s3); justify-content: center; }
-.num { pointer-events: auto; inline-size: calc(170px * var(--u)); block-size: calc(190px * var(--u)); display: grid; place-items: center; border-radius: var(--r);
-  background: var(--snow); box-shadow: 0 var(--edge) 0 var(--snow-edge); color: var(--ink); font-family: var(--font-kid); font-weight: 700; font-size: calc(120px * var(--u)); line-height: 1;
+.things { position: relative; inline-size: calc(540px * var(--u)); block-size: calc(250px * var(--u)); border-radius: var(--r); background: var(--snow); box-shadow: 0 var(--edge) 0 var(--snow-edge); }
+.answers { display: flex; gap: var(--s2); justify-content: center; margin-inline-start: calc(180px * var(--u)); } /* clear of the friends on the left and the snowman on the right */
+.num { pointer-events: auto; inline-size: calc(140px * var(--u)); block-size: calc(160px * var(--u)); display: grid; place-items: center; border-radius: var(--r);
+  background: var(--snow); box-shadow: 0 var(--edge) 0 var(--snow-edge); color: var(--ink); font-family: var(--font-kid); font-weight: 700; font-size: calc(100px * var(--u)); line-height: 1;
   transition: transform var(--t-press) var(--ease-out), opacity 200ms ease; }
 .num:active { transform: scale(0.97); }
 .num[data-dim] { opacity: 0.45; }
@@ -16,4 +16,5 @@
 @media (orientation: portrait) {
   .ask { inset-block-start: 11%; }
   .board { inset-block-start: 19%; }
+  .answers { margin-inline-start: 0; }
 }

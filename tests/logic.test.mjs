@@ -140,6 +140,11 @@ test('groupLayout: n distinct spots, all inside the box, at most two rows', () =
   }
 });
 
+test('groupLayout: a smaller group can borrow the size of a bigger one', () => {
+  assert.equal(groupLayout(2, 400, 250, 10, 6)[0].s, groupLayout(6, 400, 250)[0].s);
+  assert.ok(groupLayout(1, 800, 600)[0].s <= 150);
+});
+
 test('progress and settings know the new games', () => {
   assert.equal(sanitizeProgress({ rounds: { count: 3, more: 2 } }).rounds.count, 3);
   assert.equal(sanitizeProgress({}).rounds.more, 0);
