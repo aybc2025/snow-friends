@@ -2,7 +2,8 @@ import { PIC } from './pictures.js';
 
 // Count and More. Fruit are the main characters; Count also uses a few winter things.
 export const FRUIT = ['apple', 'banana', 'grapes', 'orange', 'lemon', 'strawberry', 'pear', 'watermelon'];
-export const COUNT_THINGS = [...FRUIT, 'star', 'snowflake', 'snowman', 'gift', 'glove', 'penguin'];
+// Only pictures that show ONE thing (the glove emoji is a pair, so three of them look like six).
+export const COUNT_THINGS = [...FRUIT, 'star', 'snowflake', 'snowman', 'gift', 'penguin'];
 export const mathItem = (id) => ({ id, pic: PIC[id] });
 
 // Count: how many pictures, and how wide the answer buttons range, per level.

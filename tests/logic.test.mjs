@@ -102,7 +102,10 @@ test('settings and progress survive hostile stored data', () => {
   assert.deepEqual(p.seen, { apple: 2, bed: 0 });
 });
 
-test('math pictures all exist', () => { for (const id of [...FRUIT, ...COUNT_THINGS]) assert.ok(PIC[id], id); });
+test('math pictures all exist, and none shows a pair', () => {
+  for (const id of [...FRUIT, ...COUNT_THINGS]) assert.ok(PIC[id], id);
+  for (const id of ['glove', 'skate', 'ski']) assert.ok(!COUNT_THINGS.includes(id), `${id} is a pair`);
+});
 
 test('buildCount: the answer is one of three different numbers, in range, never repeating the last round', () => {
   for (let i = 0; i < 600; i++) {
