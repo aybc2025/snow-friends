@@ -1,7 +1,7 @@
 import { createStore } from './store.js';
 import { GAMES } from '../config/constants.js';
 
-export const DEFAULT_PROGRESS = { stars: 0, rounds: { spell: 0, memory: 0, odd: 0 }, seen: {} };
+export const DEFAULT_PROGRESS = { stars: 0, rounds: { spell: 0, memory: 0, odd: 0, count: 0, more: 0 }, seen: {} };
 const count = (v) => (Number.isFinite(v) && v >= 0 ? Math.min(Math.floor(v), 1e6) : 0);
 
 export function sanitizeProgress(raw) {

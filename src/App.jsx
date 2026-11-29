@@ -14,9 +14,11 @@ import { HomeScreen } from './components/home/HomeScreen.jsx';
 import { SpellingScreen } from './components/spelling/SpellingScreen.jsx';
 import { MemoryScreen } from './components/memory/MemoryScreen.jsx';
 import { OddScreen } from './components/odd/OddScreen.jsx';
+import { CountScreen } from './components/count/CountScreen.jsx';
+import { MoreScreen } from './components/more/MoreScreen.jsx';
 import { ParentDialog } from './components/parent/ParentDialog.jsx';
 
-const SCREENS = { spell: SpellingScreen, memory: MemoryScreen, odd: OddScreen };
+const SCREENS = { spell: SpellingScreen, memory: MemoryScreen, odd: OddScreen, count: CountScreen, more: MoreScreen };
 
 export default function App() {
   const [settings] = useSettings();

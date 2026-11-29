@@ -13,6 +13,8 @@ const GAME_CARDS = [
   { id: 'spell', label: 'Spell', pic: PIC.apple, bg: PORTAL_TINT.spell },
   { id: 'memory', label: 'Match', pic: PIC.snowflake, bg: PORTAL_TINT.memory },
   { id: 'odd', label: 'Odd one', pic: PIC.owl, bg: PORTAL_TINT.odd },
+  { id: 'count', label: 'Count', pic: PIC.banana, bg: PORTAL_TINT.count },
+  { id: 'more', label: 'More', pic: PIC.grapes, bg: PORTAL_TINT.more },
 ];
 
 function Portal({ card, w, h, onGo }) {
@@ -36,7 +38,7 @@ export function HomeScreen({ onGo, onParent }) {
   const { runtime } = useStage();
   const sound = useSound();
   const [busy, setBusy] = useState(false);
-  const dims = view.portrait ? { w: 460, h: 200 } : { w: 250, h: 320 };
+  const dims = view.portrait ? { w: 470, h: 128 } : { w: 184, h: 300 };
 
   const go = (id, el, has3d) => {
     if (busy) return;

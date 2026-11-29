@@ -13,7 +13,7 @@ export function useProxy(ref, spec) {
     handle.current = runtime.addProxy(ref.current, spec);
     return () => { if (handle.current) handle.current.dispose(); handle.current = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [runtime, spec.kind, spec.letter, spec.pic, spec.text, spec.label, spec.picScale, spec.w, spec.h]);
+  }, [runtime, spec.kind, spec.letter, spec.pic, spec.text, spec.sig, spec.label, spec.picScale, spec.w, spec.h]);
   useEffect(() => { if (handle.current) handle.current.set(spec); });
   return handle;
 }

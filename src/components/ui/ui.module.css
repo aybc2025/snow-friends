@@ -29,3 +29,6 @@
 .holdRing circle { fill: none; stroke: var(--saffron); stroke-width: 3; stroke-linecap: round; transform: rotate(-90deg); transform-origin: center;
   stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset 200ms var(--ease-out); }
 .holding .holdRing circle { stroke-dashoffset: 0; transition: stroke-dashoffset 2000ms linear; }
+
+.group { position: absolute; inset: calc(11px * var(--u)); display: block; pointer-events: none; }
+.groupPic { position: absolute; object-fit: contain; }
