@@ -3,7 +3,7 @@ import { MAX_NAME_LENGTH, GAMES } from '../config/constants.js';
 
 export const DEFAULT_SETTINGS = {
   childName: '', uppercase: true, ghostLetters: 'auto', speech: true, voiceURI: null, sfx: true,
-  pinnedLevel: { spell: null, memory: null, odd: null },
+  pinnedLevel: { spell: null, memory: null, odd: null, count: null, more: null },
   graphics: 'auto', parentLang: 'he', perfTier: null,
 };
 

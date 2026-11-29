@@ -2,10 +2,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { levelFor } from '../src/config/levels.js';
-import { pickWord, buildDeck, buildOdd } from '../src/lib/pickRound.js';
+import { pickWord, buildDeck, buildOdd, buildCount, buildMore } from '../src/lib/pickRound.js';
 import { WORDS } from '../src/data/words.js';
 import { CATEGORIES, NEAR } from '../src/data/oddSets.js';
 import { PIC } from '../src/data/pictures.js';
+import { COUNT_LEVELS, MORE_LEVELS, FRUIT, COUNT_THINGS } from '../src/data/mathItems.js';
+import { groupLayout } from '../src/lib/groupLayout.js';
 import { cleanName, sanitizeSettings, DEFAULT_SETTINGS } from '../src/lib/settingsStore.js';
 import { sanitizeProgress } from '../src/lib/progressStore.js';
 
@@ -98,4 +100,48 @@ test('settings and progress survive hostile stored data', () => {
   const p = sanitizeProgress({ stars: -4, rounds: { spell: 'x', odd: 7.9 }, seen: { apple: 2, 'BAD KEY': 5, bed: -1 } });
   assert.equal(p.stars, 0); assert.equal(p.rounds.spell, 0); assert.equal(p.rounds.odd, 7);
   assert.deepEqual(p.seen, { apple: 2, bed: 0 });
+});
+
+test('math pictures all exist', () => { for (const id of [...FRUIT, ...COUNT_THINGS]) assert.ok(PIC[id], id); });
+
+test('buildCount: the answer is one of three different numbers, in range, never repeating the last round', () => {
+  for (let i = 0; i < 600; i++) {
+    const level = 1 + (i % 3); const { min, max, top } = COUNT_LEVELS[level];
+    const a = buildCount(level);
+    assert.ok(a.n >= min && a.n <= max);
+    assert.equal(a.options.length, 3); assert.equal(new Set(a.options).size, 3);
+    assert.ok(a.options.every((v) => v >= 1 && v <= top));
+    assert.equal(a.options[a.answerIndex], a.n);
+    const b = buildCount(level, Math.random, { n: a.n, id: a.thing.id });
+    assert.notEqual(b.n, a.n); assert.notEqual(b.thing.id, a.thing.id);
+  }
+});
+
+test('buildMore: two different fruit, sizes differ by the level, moreIndex points at the bigger group', () => {
+  for (let i = 0; i < 600; i++) {
+    const level = 1 + (i % 3); const { min, max, diffs } = MORE_LEVELS[level];
+    const r = buildMore(level);
+    const [a, b] = r.groups;
+    assert.notEqual(a.id, b.id);
+    for (const g of r.groups) assert.ok(g.n >= min && g.n <= max);
+    assert.ok(diffs.includes(Math.abs(a.n - b.n)));
+    assert.ok(r.groups[r.moreIndex].n > r.groups[1 - r.moreIndex].n);
+  }
+  const seen = new Set(Array.from({ length: 100 }, () => buildMore(2).moreIndex)); assert.equal(seen.size, 2, 'the bigger group is on both sides');
+});
+
+test('groupLayout: n distinct spots, all inside the box, at most two rows', () => {
+  for (let n = 1; n <= 10; n++) {
+    const pts = groupLayout(n, 400, 250);
+    assert.equal(pts.length, n);
+    assert.equal(new Set(pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`)).size, n);
+    assert.ok(new Set(pts.map((p) => p.y.toFixed(1))).size <= 2);
+    for (const p of pts) assert.ok(p.x - p.s / 2 >= 0 && p.x + p.s / 2 <= 400 && p.y - p.s / 2 >= 0 && p.y + p.s / 2 <= 250);
+  }
+});
+
+test('progress and settings know the new games', () => {
+  assert.equal(sanitizeProgress({ rounds: { count: 3, more: 2 } }).rounds.count, 3);
+  assert.equal(sanitizeProgress({}).rounds.more, 0);
+  assert.equal(sanitizeSettings({ pinnedLevel: { count: 3 } }).pinnedLevel.count, 3);
 });

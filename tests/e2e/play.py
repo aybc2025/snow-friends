@@ -122,6 +122,36 @@ async def main(w, h, gfx, tag):
         check(await stars(page) == 3, "three stars after all three games")
         await page.screenshot(path=f"{SHOTS}/{tag}-odd-win.png")
 
+        await page.get_by_role('button', name='Home').click(); await page.wait_for_timeout(900)
+
+        # ---------- COUNT: the number buttons are 1..10, the picture says how many ("4 apple")
+        await page.click('[data-fx-id="portal-count"]'); await page.wait_for_timeout(1800)
+        total = int((await page.locator('[data-fx-id=count-things]').get_attribute('aria-label')).split(' ')[0])
+        nums = await page.evaluate("[...document.querySelectorAll('[data-fx-id^=count-][aria-label]')].filter(e => e.tagName === 'BUTTON').map(e => e.getAttribute('aria-label'))")
+        check(len(nums) == 3 and str(total) in nums, f"Count: three answers include {total}")
+        pics = await page.locator('[data-fx-id=count-things] img').count()
+        check(pics == total, f"Count: {total} pictures are drawn")
+        wrong_n = next(i for i, v in enumerate(nums) if v != str(total))
+        await page.click(f'[data-fx-id="count-{wrong_n}"]'); await page.wait_for_timeout(500)
+        check(await page.locator(f'[data-fx-id="count-{wrong_n}"]').get_attribute('data-dim') is not None, "Count: a wrong number dims")
+        await page.click(f'[data-fx-id="count-{nums.index(str(total))}"]'); await page.wait_for_timeout(1000)
+        check(await page.get_by_role('button', name='Next').count() == 1, "Count: Next appears after the right number")
+        check(await stars(page) == 4, "four stars after four games")
+        await page.screenshot(path=f"{SHOTS}/{tag}-count-win.png")
+        await page.get_by_role('button', name='Home').click(); await page.wait_for_timeout(900)
+
+        # ---------- MORE: tap the group with more
+        await page.click('[data-fx-id="portal-more"]'); await page.wait_for_timeout(1800)
+        counts = await page.evaluate("[0, 1].map(i => document.querySelectorAll(`[data-fx-id=more-${i}] img`).length)")
+        check(counts[0] != counts[1], f"More: two different sizes {counts}")
+        more_i = counts.index(max(counts)); less_i = 1 - more_i
+        await page.click(f'[data-fx-id="more-{less_i}"]'); await page.wait_for_timeout(500)
+        check(await page.locator(f'[data-fx-id="more-{less_i}"]').get_attribute('data-dim') is not None, "More: the smaller group dims")
+        await page.click(f'[data-fx-id="more-{more_i}"]'); await page.wait_for_timeout(1000)
+        check(await page.get_by_role('button', name='Next').count() == 1, "More: Next appears after the bigger group")
+        check(await stars(page) == 5, "five stars after five games")
+        await page.screenshot(path=f"{SHOTS}/{tag}-more-win.png")
+
         print("\n".join(logs[:20]) or "no console output")
         check(not [l for l in logs if "error" in l.lower() or "pageerror" in l or "Content Security" in l], "no console errors or CSP violations")
         await b.close()

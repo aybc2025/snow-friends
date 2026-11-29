@@ -34,9 +34,15 @@ export function FxBridge() {
       case 'odd:ask': speak('Which one is different?'); break;
       case 'odd:correct': { sound('match'); const el = find(`odd-${e.index}`); hop(el); sparkle(el, 30); if (runtime) runtime.react('cheer'); break; }
       case 'odd:wrong': sound('pop'); pop(find(`odd-${e.index}`)); break;
+      case 'count:ask': speak(e.say); break;
+      case 'count:correct': { sound('match'); const el = find(`count-${e.index}`); hop(el); sparkle(el, 30); if (runtime) runtime.react('cheer'); break; }
+      case 'count:wrong': sound('pop'); pop(find(`count-${e.index}`)); break;
+      case 'more:ask': speak('Which one has more?'); break;
+      case 'more:correct': { sound('match'); const el = find(`more-${e.index}`); hop(el); sparkle(el, 30); if (runtime) runtime.react('cheer'); break; }
+      case 'more:wrong': sound('pop'); pop(find(`more-${e.index}`)); break;
       case 'round:win':
         sound('win'); if (runtime) runtime.celebrate();
-        setTimeout(() => speak(e.game === 'spell' ? e.word : 'Well done!'), 350);
+        setTimeout(() => speak(e.say || (e.game === 'spell' ? e.word : 'Well done!')), 350);
         break;
       default: break;
     }

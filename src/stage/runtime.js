@@ -7,7 +7,7 @@ import { createPenguin } from './characters/penguin.js';
 import { createSnowman } from './characters/snowman.js';
 import { createIceTile, createSlot, createPictureCard } from './tile.js';
 import { createFlipCard } from './card.js';
-import { drawEmoji, drawFlake, drawPortal, drawText } from './draw.js';
+import { drawEmoji, drawFlake, drawGroup, drawPortal, drawText } from './draw.js';
 import { Burst } from './burst.js';
 import { disposeTree } from './rig.js';
 import { actorLayout } from './layout.js';
@@ -83,7 +83,7 @@ export function createRuntime(canvas, { tier = 'high', onSlow = null } = {}) {
         const w = spec.w || 150, h = spec.h || 176;
         const item = createFlipCard(mats, {
           w, h, d: spec.d || 28, r: spec.r || 26,
-          front: spec.text ? drawText(spec.text) : drawEmoji(spec.pic, spec.picScale || 0.7),
+          front: spec.group ? drawGroup(spec.group) : spec.text ? drawText(spec.text) : drawEmoji(spec.pic, spec.picScale || 0.7),
           back: spec.flipBack ? drawFlake('#b8a4ff') : null,
           frontBg: spec.frontBg, backBg: ['#3d44a0', '#2a2f78'], faceUp: spec.faceUp !== false,
         });

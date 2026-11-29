@@ -9,7 +9,7 @@ import { useVoices } from '../../hooks/useSpeech.js';
 import { Icon } from '../ui/Icon.jsx';
 import css from './parent.module.css';
 
-const GAME_NAMES = { spell: 'Spell', memory: 'Match', odd: 'Odd one' };
+const GAME_NAMES = { spell: 'Spell', memory: 'Match', odd: 'Odd one', count: 'Count', more: 'More' };
 
 function Seg({ legend, name, value, options, onChange }) {
   return (

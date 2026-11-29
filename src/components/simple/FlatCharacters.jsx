@@ -84,7 +84,7 @@ export function FlatCharacters({ screen }) {
   const lay = actorLayout(screen, view.w, view.h);
 
   useEffect(() => subscribe((e) => {
-    const kind = e.kind === 'round:win' ? 'cheer' : e.kind === 'card:match' || e.kind === 'odd:correct' ? 'cheer' : e.kind === 'tile:place' ? 'nod' : null;
+    const kind = e.kind === 'round:win' ? 'cheer' : e.kind === 'card:match' || e.kind === 'odd:correct' || e.kind === 'count:correct' || e.kind === 'more:correct' ? 'cheer' : e.kind === 'tile:place' ? 'nod' : null;
     if (!kind) return;
     const targets = kind === 'cheer' && e.kind === 'round:win' ? NAMES : [NAMES[Math.floor(Math.random() * NAMES.length)]];
     targets.forEach((n) => {
